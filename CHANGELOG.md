@@ -8,7 +8,22 @@ single source of truth and must match the released git tag (`vX.Y.Z`).
 
 ---
 
-## [Unreleased] — 1.3.0
+## [1.3.1] — 2026-12-15
+
+### Fixed
+- **Files show "offline" when signed in with an email address.** Nextcloud
+  accepts an email as the login name, but WebDAV paths use the user ID, so
+  every listing (`/remote.php/dav/files/<email>/`) returned 404 and the app
+  fell back to its cache. The app now asks the server for the user ID
+  (`ocs/v1.php/cloud/user`) and uses it for files, trash and favorites.
+
+### Build
+- Manifest publisher is now `CN=NextcloudUWPPort`, matching the released
+  packages, so updates install over earlier versions.
+- `PackAndInstallARM.ps1` and `GenerateCert.ps1` use paths relative to the
+  repo instead of `Z:\`.
+
+## [1.3.0] — 2026-06-18
 
 ### Fixed
 - **QR login no longer crashes the app.** The scanner sampled a full-resolution

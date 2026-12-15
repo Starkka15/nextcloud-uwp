@@ -16,6 +16,9 @@ namespace NextcloudUWP.Services
         private HttpClient _httpClient;
         private string _serverUrl;
         private string _username;
+        private string _davUser;
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> DavUserCache =
+            new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
 
         public WebDavClient()
         {
@@ -26,6 +29,7 @@ namespace NextcloudUWP.Services
         {
             _serverUrl = serverUrl.TrimEnd('/');
             _username = username;
+            _davUser = null;
 
             _httpClient = new HttpClient(new CertPinningHandler(_serverUrl));
             var authBytes = Encoding.UTF8.GetBytes($"{username}:{password}");
@@ -33,8 +37,38 @@ namespace NextcloudUWP.Services
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", authHeader);
         }
 
+        // WebDAV paths use the Nextcloud user ID, which is not always the login name
+        // (signing in with an email address, LDAP, ...). Ask the server once per login.
+        public async Task<string> GetDavUserAsync()
+        {
+            if (_davUser != null) return _davUser;
+            var key = $"{_serverUrl}|{_username}";
+            if (DavUserCache.TryGetValue(key, out var cached)) return _davUser = cached;
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Get, $"{_serverUrl}/ocs/v1.php/cloud/user?format=json");
+                req.Headers.Add("OCS-APIREQUEST", "true");
+                var resp = await _httpClient.SendAsync(req);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var json = Newtonsoft.Json.Linq.JObject.Parse(await resp.Content.ReadAsStringAsync());
+                    var id = json["ocs"]?["data"]?["id"]?.ToString();
+                    if (!string.IsNullOrEmpty(id))
+                    {
+                        DavUserCache[key] = id;
+                        return _davUser = id;
+                    }
+                }
+            }
+            catch (Exception ex) { DebugLogger.LogException(nameof(WebDavClient), ex); }
+            return _username; // not cached: try again next call
+        }
+
+        private string DavSeg => Uri.EscapeDataString(_davUser ?? _username);
+
         public async Task<List<CloudFile>> ListFilesAsync(string path)
         {
+            await GetDavUserAsync();
             var result = new List<CloudFile>();
 
             var propfindBody = @"<?xml version=""1.0"" encoding=""utf-8"" ?>
@@ -54,7 +88,7 @@ namespace NextcloudUWP.Services
 </d:propfind>";
 
             var request = new HttpRequestMessage(new HttpMethod("PROPFIND"),
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(path)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(path)}");
             request.Content = new StringContent(propfindBody, Encoding.UTF8, "application/xml");
             request.Headers.Add("Depth", "1");
 
@@ -75,7 +109,7 @@ namespace NextcloudUWP.Services
 
                 if (string.IsNullOrEmpty(fileName)) continue;
 
-                var basePath = $"/remote.php/dav/files/{_username}";
+                var basePath = $"/remote.php/dav/files/{_davUser ?? _username}";
                 var relativePath = decodedHref;
                 if (relativePath.StartsWith(basePath))
                     relativePath = relativePath.Substring(basePath.Length);
@@ -126,19 +160,21 @@ namespace NextcloudUWP.Services
 
         public async Task<bool> UploadFileAsync(string remotePath, Stream fileStream, string contentType)
         {
+            await GetDavUserAsync();
             var content = new StreamContent(fileStream);
             content.Headers.ContentType = new MediaTypeHeaderValue(contentType ?? "application/octet-stream");
 
             var response = await _httpClient.PutAsync(
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(remotePath)}",
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(remotePath)}",
                 content);
             return response.IsSuccessStatusCode;
         }
 
         public async Task<Stream> DownloadFileAsync(string remotePath)
         {
+            await GetDavUserAsync();
             var response = await _httpClient.GetAsync(
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(remotePath)}",
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(remotePath)}",
                 HttpCompletionOption.ResponseHeadersRead);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsStreamAsync();
@@ -146,17 +182,19 @@ namespace NextcloudUWP.Services
 
         public async Task<bool> DeleteFileAsync(string remotePath)
         {
+            await GetDavUserAsync();
             var response = await _httpClient.DeleteAsync(
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(remotePath)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(remotePath)}");
             return response.IsSuccessStatusCode;
         }
 
         public async Task<bool> MoveFileAsync(string sourcePath, string destPath, bool overwrite = false)
         {
+            await GetDavUserAsync();
             var request = new HttpRequestMessage(new HttpMethod("MOVE"),
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(sourcePath)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(sourcePath)}");
             request.Headers.Add("Destination",
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(destPath)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(destPath)}");
             if (overwrite)
                 request.Headers.Add("Overwrite", "T");
             else
@@ -168,10 +206,11 @@ namespace NextcloudUWP.Services
 
         public async Task<bool> CopyFileAsync(string sourcePath, string destPath, bool overwrite = false)
         {
+            await GetDavUserAsync();
             var request = new HttpRequestMessage(new HttpMethod("COPY"),
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(sourcePath)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(sourcePath)}");
             request.Headers.Add("Destination",
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(destPath)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(destPath)}");
             if (overwrite)
                 request.Headers.Add("Overwrite", "T");
             else
@@ -183,14 +222,16 @@ namespace NextcloudUWP.Services
 
         public async Task<bool> CreateFolderAsync(string folderPath)
         {
+            await GetDavUserAsync();
             var request = new HttpRequestMessage(new HttpMethod("MKCOL"),
-                $"{_serverUrl}/remote.php/dav/files/{_username}{NormalizePath(folderPath)}");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}{NormalizePath(folderPath)}");
             var response = await _httpClient.SendAsync(request);
             return response.IsSuccessStatusCode;
         }
 
         public async Task<List<CloudFile>> SearchAsync(string query)
         {
+            await GetDavUserAsync();
             var result = new List<CloudFile>();
             var body = $@"<?xml version=""1.0"" encoding=""utf-8"" ?>
 <d:searchrequest xmlns:d=""DAV:"" xmlns:oc=""http://owncloud.org/ns"" xmlns:nc=""http://nextcloud.org/ns"">
@@ -204,7 +245,7 @@ namespace NextcloudUWP.Services
     </d:select>
     <d:from>
       <d:scope>
-        <d:href>/remote.php/dav/files/{_username}/</d:href>
+        <d:href>/remote.php/dav/files/{DavSeg}/</d:href>
         <d:depth>infinity</d:depth>
       </d:scope>
     </d:from>
@@ -219,7 +260,7 @@ namespace NextcloudUWP.Services
 </d:searchrequest>";
 
             var request = new HttpRequestMessage(new HttpMethod("SEARCH"),
-                $"{_serverUrl}/remote.php/dav/files/{_username}/");
+                $"{_serverUrl}/remote.php/dav/files/{DavSeg}/");
             request.Content = new StringContent(body, Encoding.UTF8, "text/xml");
 
             var response = await _httpClient.SendAsync(request);
@@ -227,7 +268,7 @@ namespace NextcloudUWP.Services
 
             var content = await response.Content.ReadAsStringAsync();
             var doc = XDocument.Parse(content);
-            var basePath = $"/remote.php/dav/files/{_username}";
+            var basePath = $"/remote.php/dav/files/{_davUser ?? _username}";
 
             foreach (var responseElem in doc.Root.Elements(DavNs + "response"))
             {
@@ -275,6 +316,7 @@ namespace NextcloudUWP.Services
 
         public async Task<List<TrashbinFile>> ListTrashbinAsync()
         {
+            await GetDavUserAsync();
             var result = new List<TrashbinFile>();
             var ncNs = XNamespace.Get("http://nextcloud.org/ns");
 
@@ -291,7 +333,7 @@ namespace NextcloudUWP.Services
 </d:propfind>";
 
             var request = new HttpRequestMessage(new HttpMethod("PROPFIND"),
-                $"{_serverUrl}/remote.php/dav/trashbin/{_username}/trash/");
+                $"{_serverUrl}/remote.php/dav/trashbin/{DavSeg}/trash/");
             request.Content = new StringContent(body, Encoding.UTF8, "application/xml");
             request.Headers.Add("Depth", "1");
 
@@ -308,7 +350,7 @@ namespace NextcloudUWP.Services
                 if (href == null) continue;
 
                 var decoded = Uri.UnescapeDataString(href);
-                var trashPrefix = $"/remote.php/dav/trashbin/{_username}/trash/";
+                var trashPrefix = $"/remote.php/dav/trashbin/{_davUser ?? _username}/trash/";
                 if (decoded == trashPrefix || decoded == trashPrefix.TrimEnd('/')) continue;
 
                 var propStat = responseElem.Element(DavNs + "propstat");
@@ -346,10 +388,11 @@ namespace NextcloudUWP.Services
 
         public async Task<bool> RestoreTrashbinFileAsync(string trashbinHref, string originalFilename)
         {
+            await GetDavUserAsync();
             var request = new HttpRequestMessage(new HttpMethod("MOVE"),
                 $"{_serverUrl}{trashbinHref}");
             request.Headers.Add("Destination",
-                $"{_serverUrl}/remote.php/dav/trashbin/{_username}/restore/{Uri.EscapeDataString(originalFilename)}");
+                $"{_serverUrl}/remote.php/dav/trashbin/{DavSeg}/restore/{Uri.EscapeDataString(originalFilename)}");
             var response = await _httpClient.SendAsync(request);
             return response.IsSuccessStatusCode;
         }
@@ -362,8 +405,9 @@ namespace NextcloudUWP.Services
 
         public async Task<bool> EmptyTrashbinAsync()
         {
+            await GetDavUserAsync();
             var response = await _httpClient.DeleteAsync(
-                $"{_serverUrl}/remote.php/dav/trashbin/{_username}/trash/");
+                $"{_serverUrl}/remote.php/dav/trashbin/{DavSeg}/trash/");
             return response.IsSuccessStatusCode;
         }
 

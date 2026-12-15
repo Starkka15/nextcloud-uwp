@@ -1,5 +1,5 @@
 # Run as Administrator
-$pfxPath = "Z:\nextcloud-uwp\NextcloudUWP\NextcloudUWP_TemporaryKey.pfx"
+$pfxPath = Join-Path $PSScriptRoot "NextcloudUWP\NextcloudUWP_TemporaryKey.pfx"
 $pfxPassword = "DevOnly"
 
 $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=NextcloudUWPPort" `

@@ -188,9 +188,10 @@ namespace NextcloudUWP.ViewModels
         {
             var value = favorite ? "1" : "0";
             var path  = file.Path.StartsWith("/") ? file.Path : "/" + file.Path;
+            var davUser = Uri.EscapeDataString(await _webDav.GetDavUserAsync());
             var req   = new HttpRequestMessage(
                 new HttpMethod("PROPPATCH"),
-                $"{_settings.ServerUrl}/remote.php/dav/files/{_settings.Username}{path}");
+                $"{_settings.ServerUrl}/remote.php/dav/files/{davUser}{path}");
             req.Content = new StringContent(
                 $@"<?xml version=""1.0""?>
 <d:propertyupdate xmlns:d=""DAV:"" xmlns:oc=""http://owncloud.org/ns"">
