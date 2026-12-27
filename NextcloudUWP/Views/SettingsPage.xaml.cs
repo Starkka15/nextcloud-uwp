@@ -24,6 +24,19 @@ namespace NextcloudUWP.Views
             this.InitializeComponent();
             var v = Package.Current.Id.Version;
             VersionText.Text = $"Nextcloud UWP v{v.Major}.{v.Minor}.{v.Build}";
+            string theme = App.SavedTheme;
+            ThemeBox.SelectedIndex = theme == "oled" ? 2 : theme == "dark" ? 1 : 0;
+            themeReady = true;
+        }
+
+        private bool themeReady;
+
+        private void ThemeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var item = ThemeBox.SelectedItem as ComboBoxItem;
+            if (!themeReady || item == null) return;
+            App.SavedTheme = (string)item.Tag;
+            App.ApplyTheme();
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)

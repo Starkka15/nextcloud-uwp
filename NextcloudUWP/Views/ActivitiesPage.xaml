@@ -10,7 +10,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -27,7 +27,7 @@
         <Grid Grid.Row="1">
             <TextBlock x:Name="EmptyText" Text="No recent activity"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Foreground="#757575" Visibility="Collapsed" />
+                       Foreground="{ThemeResource AppDimBrush}" Visibility="Collapsed" />
 
             <ListView x:Name="ActivitiesList" SelectionMode="None">
                 <ListView.ItemTemplate>
@@ -45,15 +45,15 @@
                                 <TextBlock Text="{Binding Subject}" FontSize="13" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis" TextWrapping="Wrap" />
                                 <TextBlock Grid.Column="1" Text="{Binding TimeText}"
-                                           FontSize="11" Foreground="#757575"
+                                           FontSize="11" Foreground="{ThemeResource AppDimBrush}"
                                            VerticalAlignment="Top" Margin="8,0,0,0" />
                             </Grid>
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,0">
                                 <TextBlock Text="{Binding AppLabel}"
                                            FontSize="11" Foreground="#0082c9" />
-                                <TextBlock Text=" · " FontSize="11" Foreground="#757575" />
+                                <TextBlock Text=" · " FontSize="11" Foreground="{ThemeResource AppDimBrush}" />
                                 <TextBlock Text="{Binding ObjectName}"
-                                           FontSize="11" Foreground="#757575"
+                                           FontSize="11" Foreground="{ThemeResource AppDimBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Grid>

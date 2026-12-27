@@ -14,7 +14,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -49,7 +49,7 @@
                        Text="Type to search your files"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       Foreground="#757575" />
+                       Foreground="{ThemeResource AppDimBrush}" />
             <ListView x:Name="ResultsListView"
                       IsItemClickEnabled="True"
                       ItemClick="ResultsListView_ItemClick">
@@ -57,23 +57,24 @@
                     <DataTemplate>
                         <Grid Padding="4,8">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="54" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Grid.Column="0"
-                                      Glyph="{Binding IconGlyph}" FontSize="28"
-                                      Foreground="#0082c9" />
+                            <Grid Grid.Column="0" Width="42" Height="42" HorizontalAlignment="Left">
+                                <Border CornerRadius="10" Background="{Binding TileBrush}" />
+                                <FontIcon Glyph="{Binding IconGlyph}" FontSize="22" Foreground="{Binding IconBrush}" />
+                            </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}"
                                            FontSize="14" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding DetailText}"
-                                           FontSize="12" Foreground="#757575"
+                                           FontSize="12" Foreground="{ThemeResource AppDimBrush}"
                                            TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBlock Grid.Column="2"
                                        Text="{Binding SizeText}"
-                                       FontSize="12" Foreground="#757575"
+                                       FontSize="12" Foreground="{ThemeResource AppDimBrush}"
                                        VerticalAlignment="Center"
                                        Margin="8,0" />
                         </Grid>

@@ -2,10 +2,24 @@
     x:Class="NextcloudUWP.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:NextcloudUWP"
-    RequestedTheme="Light">
+    xmlns:local="using:NextcloudUWP">
 
     <Application.Resources>
+      <ResourceDictionary>
+        <!-- Light, dark and black (OLED) share these keys; black is the dark set with the page color swapped in App.ApplyTheme. -->
+        <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+                <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="AppDimBrush" Color="#757575" />
+                <SolidColorBrush x:Key="AppLinkBrush" Color="#006AA3" />
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+                <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#171A1F" />
+                <SolidColorBrush x:Key="AppDimBrush" Color="#9AA3AD" />
+                <SolidColorBrush x:Key="NextcloudTintBrush" Color="#1D3442" />
+                <SolidColorBrush x:Key="AppLinkBrush" Color="#6CC7F7" />
+            </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
         <SolidColorBrush x:Key="NextcloudBlue" Color="#0082c9" />
         <SolidColorBrush x:Key="NextcloudDarkBlue" Color="#006AA3" />
         <SolidColorBrush x:Key="NextcloudLightGray" Color="#F5F5F5" />
@@ -13,6 +27,50 @@
         <SolidColorBrush x:Key="NextcloudDarkGray" Color="#333333" />
         <SolidColorBrush x:Key="NextcloudTextPrimary" Color="#212121" />
         <SolidColorBrush x:Key="NextcloudTextSecondary" Color="#757575" />
+        <!-- Nextcloud's header blue, running to its lighter sky tone. -->
+        <LinearGradientBrush x:Key="NextcloudHeaderBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#0082C9" Offset="0" />
+            <GradientStop Color="#30B6FF" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="NextcloudTintBrush" Color="#E6F3FA" />
+        <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#0082C9" />
+        <SolidColorBrush x:Key="SystemControlForegroundAccentBrush" Color="#0082C9" />
+        <SolidColorBrush x:Key="SystemControlBackgroundAccentBrush" Color="#0082C9" />
+
+        <!-- Rounded button body; this OS build's Button has no corner radius of its own. -->
+        <ControlTemplate x:Key="PillTemplate" TargetType="Button">
+            <Grid x:Name="Root">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="PointerOver" />
+                        <VisualState x:Name="Pressed">
+                            <Storyboard><DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0" /></Storyboard>
+                        </VisualState>
+                        <VisualState x:Name="Disabled">
+                            <Storyboard><DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0" /></Storyboard>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="100" />
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"
+                                  Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </Grid>
+        </ControlTemplate>
+        <Style x:Key="PrimaryPill" TargetType="Button">
+            <Setter Property="Template" Value="{StaticResource PillTemplate}" />
+            <Setter Property="Background" Value="{StaticResource NextcloudHeaderBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Padding" Value="20,0" />
+        </Style>
+        <Style x:Key="TextPill" TargetType="Button" BasedOn="{StaticResource PrimaryPill}">
+            <Setter Property="Background" Value="{ThemeResource NextcloudTintBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource AppLinkBrush}" />
+        </Style>
+      </ResourceDictionary>
     </Application.Resources>
 
 </Application>

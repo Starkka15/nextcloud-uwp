@@ -10,7 +10,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -47,7 +47,7 @@
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="{Binding ShareTypeLabel}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding PermissionsText}"
-                                               Foreground="#757575" FontSize="12" />
+                                               Foreground="{ThemeResource AppDimBrush}" FontSize="12" />
                                     <TextBlock Text="{Binding Url}" FontSize="11"
                                                Foreground="#0082c9"
                                                TextTrimming="CharacterEllipsis" />
@@ -67,13 +67,13 @@
                     </ListView.ItemTemplate>
                 </ListView>
                 <TextBlock x:Name="NoSharesText" Text="Not shared yet."
-                           Foreground="#757575" Visibility="Collapsed"
+                           Foreground="{ThemeResource AppDimBrush}" Visibility="Collapsed"
                            Margin="0,0,0,16" />
 
                 <!-- Public link -->
                 <Button x:Name="CreateLinkButton"
                         Content="+ Create public link"
-                        Background="#0082c9" Foreground="White"
+                        Style="{StaticResource PrimaryPill}"
                         HorizontalAlignment="Stretch" Margin="0,16,0,16"
                         Click="CreateLink_Click" />
 
@@ -90,7 +90,7 @@
                              TextChanged="UserSearch_TextChanged" />
                     <Button Grid.Column="1" Content="Share"
                             Click="AddUserShare_Click"
-                            Background="#0082c9" Foreground="White"
+                            Style="{StaticResource PrimaryPill}"
                             Margin="8,0,0,0" />
                 </Grid>
                 <ListView x:Name="UserResultsList" SelectionMode="Single"
@@ -115,7 +115,7 @@
                              TextChanged="GroupSearch_TextChanged" />
                     <Button Grid.Column="1" Content="Share"
                             Click="AddGroupShare_Click"
-                            Background="#0082c9" Foreground="White"
+                            Style="{StaticResource PrimaryPill}"
                             Margin="8,0,0,0" />
                 </Grid>
                 <ListView x:Name="GroupResultsList" SelectionMode="Single"

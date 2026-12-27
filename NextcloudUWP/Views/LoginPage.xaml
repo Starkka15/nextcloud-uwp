@@ -15,10 +15,14 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="1" MaxWidth="400" Padding="24">
-            <TextBlock x:Name="TitleText" Text="Nextcloud" FontSize="36" FontWeight="Bold"
-                       Foreground="#0082c9" HorizontalAlignment="Center" Margin="0,0,0,8" />
+            <Grid Width="88" Height="88" HorizontalAlignment="Center" Margin="0,0,0,16">
+                <Ellipse Fill="{StaticResource NextcloudHeaderBrush}" />
+                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE753;" FontSize="40" Foreground="White" />
+            </Grid>
+            <TextBlock x:Name="TitleText" Text="Nextcloud" FontSize="34" FontWeight="Bold"
+                       Foreground="#0082c9" HorizontalAlignment="Center" Margin="0,0,0,4" />
             <TextBlock Text="Sign in to your server" FontSize="16"
-                       Foreground="#757575" HorizontalAlignment="Center" Margin="0,0,0,32" />
+                       Foreground="{ThemeResource AppDimBrush}" HorizontalAlignment="Center" Margin="0,0,0,32" />
 
             <TextBox x:Name="ServerUrlBox" Header="Server address"
                      PlaceholderText="https://cloud.example.com"
@@ -32,16 +36,16 @@
 
             <Button x:Name="LoginButton" Content="Sign in"
                     HorizontalAlignment="Stretch" Click="LoginButton_Click"
-                    Background="#0082c9" Foreground="White" />
+                    Style="{StaticResource PrimaryPill}" />
 
             <Button x:Name="FlowLoginButton" Content="Login with browser (Flow v2)"
                     HorizontalAlignment="Stretch" Click="FlowLoginButton_Click"
-                    Background="Transparent" Foreground="#0082c9"
+                    Style="{StaticResource TextPill}"
                     Margin="0,8,0,0" />
 
             <Button x:Name="QrLoginButton" Content="Scan QR code"
                     HorizontalAlignment="Stretch" Click="QrLoginButton_Click"
-                    Background="Transparent" Foreground="#0082c9"
+                    Style="{StaticResource TextPill}"
                     Margin="0,4,0,0" />
 
             <ProgressRing x:Name="LoginProgress" HorizontalAlignment="Center"

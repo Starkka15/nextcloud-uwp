@@ -14,7 +14,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -34,7 +34,7 @@
                        Text="Trash is empty"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       Foreground="#757575"
+                       Foreground="{ThemeResource AppDimBrush}"
                        Visibility="Collapsed" />
             <ListView x:Name="TrashListView"
                       SelectionMode="Single">
@@ -48,17 +48,17 @@
                             </Grid.ColumnDefinitions>
                             <FontIcon Grid.Column="0"
                                       Glyph="&#xE74D;" FontSize="28"
-                                      Foreground="#757575" />
+                                      Foreground="{ThemeResource AppDimBrush}" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}"
                                            FontSize="14" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding DetailText}"
-                                           FontSize="12" Foreground="#757575"
+                                           FontSize="12" Foreground="{ThemeResource AppDimBrush}"
                                            TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBlock Grid.Column="2"
                                        Text="{Binding SizeText}"
-                                       FontSize="12" Foreground="#757575"
+                                       FontSize="12" Foreground="{ThemeResource AppDimBrush}"
                                        VerticalAlignment="Center"
                                        Margin="8,0" />
                         </Grid>

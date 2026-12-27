@@ -40,8 +40,31 @@ namespace NextcloudUWP
         public App()
         {
             this.InitializeComponent();
+            // The app-wide theme can only be chosen before the window exists; dialogs and menus follow it.
+            RequestedTheme = SavedTheme == "light" ? ApplicationTheme.Light : ApplicationTheme.Dark;
             this.Suspending += OnSuspending;
             this.Resuming   += OnResuming;
+        }
+
+        public static string SavedTheme
+        {
+            get { return (Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppTheme"] as string) ?? "light"; }
+            set { Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppTheme"] = value; }
+        }
+
+        /// <summary>Light, dark, or black for OLED screens: paints the page color and switches what is on screen.</summary>
+        public static void ApplyTheme()
+        {
+            string theme = SavedTheme;
+            try
+            {
+                var dark = Current.Resources.ThemeDictionaries["Dark"] as ResourceDictionary;
+                var page = dark == null ? null : dark["ApplicationPageBackgroundThemeBrush"] as Windows.UI.Xaml.Media.SolidColorBrush;
+                if (page != null) page.Color = theme == "oled" ? Windows.UI.Colors.Black : Windows.UI.Color.FromArgb(255, 0x17, 0x1A, 0x1F);
+                var root = Window.Current.Content as FrameworkElement;
+                if (root != null) root.RequestedTheme = theme == "light" ? ElementTheme.Light : ElementTheme.Dark;
+            }
+            catch (Exception) { }
         }
 
         private void OnResuming(object sender, object e)
@@ -148,6 +171,7 @@ namespace NextcloudUWP
             RootFrame.NavigationFailed += (s, ev) =>
                 throw new Exception("Failed to load Page " + ev.SourcePageType.FullName);
             Window.Current.Content = RootFrame;
+            ApplyTheme();
         }
 
         // ── Background task access ───────────────────────────────────────

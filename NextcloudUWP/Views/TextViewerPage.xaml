@@ -11,7 +11,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -59,7 +59,7 @@
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
 
             <TextBlock x:Name="ErrorText"
-                       Foreground="#757575" FontSize="14"
+                       Foreground="{ThemeResource AppDimBrush}" FontSize="14"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        Visibility="Collapsed" />
         </Grid>
@@ -70,7 +70,7 @@
                     Background="{ThemeResource SystemControlBackgroundChromeMediumBrush}"
                     Padding="12,6" Visibility="Collapsed">
             <Button x:Name="SaveButton" Content="Save"
-                    Background="#0082c9" Foreground="White"
+                    Style="{StaticResource PrimaryPill}"
                     Click="SaveButton_Click" Margin="0,0,8,0" />
             <Button Content="Cancel"
                     Background="Transparent"

@@ -63,6 +63,36 @@ namespace NextcloudUWP.Models
             }
         }
 
+        // A color per kind of file, and a faint wash of it for the tile behind the icon.
+        private static readonly System.Collections.Generic.Dictionary<uint, Windows.UI.Xaml.Media.SolidColorBrush> brushes = new System.Collections.Generic.Dictionary<uint, Windows.UI.Xaml.Media.SolidColorBrush>();
+
+        private static Windows.UI.Xaml.Media.SolidColorBrush Paint(uint argb)
+        {
+            Windows.UI.Xaml.Media.SolidColorBrush brush;
+            if (!brushes.TryGetValue(argb, out brush))
+                brushes[argb] = brush = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+            return brush;
+        }
+
+        private uint KindRgb
+        {
+            get
+            {
+                if (IsFolder) return 0x0082C9;
+                if (IsImage)  return 0x2E9E6B;
+                if (IsVideo)  return 0xD64545;
+                if (IsAudio)  return 0x8E5BD6;
+                if (IsPdf)    return 0xD9482B;
+                if (IsText)   return 0x4A6FA5;
+                return 0x7A8794;
+            }
+        }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public Windows.UI.Xaml.Media.Brush IconBrush => Paint(0xFF000000 | KindRgb);
+        [Newtonsoft.Json.JsonIgnore]
+        public Windows.UI.Xaml.Media.Brush TileBrush => Paint(0x24000000 | KindRgb);
+
         public string DetailText
         {
             get

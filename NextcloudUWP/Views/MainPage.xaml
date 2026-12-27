@@ -14,7 +14,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -27,7 +27,7 @@
             </Button>
             <TextBlock x:Name="TitleText" Grid.Column="1"
                        Text="Nextcloud" Foreground="White"
-                       VerticalAlignment="Center" FontSize="18"
+                       VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold"
                        Margin="12,0,0,0" />
             <StackPanel Grid.Column="2" Orientation="Horizontal">
                 <AppBarButton x:Name="SearchButton" Icon="Find"
@@ -49,37 +49,41 @@
                        Text="No files found"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       Foreground="#757575"
+                       Foreground="{ThemeResource AppDimBrush}"
                        Visibility="Collapsed" />
             <ListView x:Name="FileListView"
                       IsItemClickEnabled="True"
                       ItemClick="FileListView_ItemClick">
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="4,8" HorizontalAlignment="Stretch"
+                        <Grid Padding="4,9" HorizontalAlignment="Stretch"
                               RightTapped="File_RightTapped"
                               Holding="File_Holding">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="54" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <!-- Icon column: glyph behind, thumbnail on top when loaded -->
-                            <Grid Grid.Column="0" Width="40" Height="40">
+                            <Grid Grid.Column="0" Width="42" Height="42" HorizontalAlignment="Left">
+                                <Border CornerRadius="10" Background="{Binding TileBrush}" />
                                 <TextBlock Text="{Binding IconGlyph}"
                                            FontFamily="Segoe MDL2 Assets"
-                                           FontSize="28" Foreground="#0082c9"
+                                           FontSize="22" Foreground="{Binding IconBrush}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
-                                <Image Source="{Binding ThumbnailBitmap}"
-                                       Stretch="UniformToFill" />
+                                <Border CornerRadius="10">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding ThumbnailBitmap}" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
                             </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}"
-                                           FontSize="14" FontWeight="SemiBold" />
+                                           FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding DetailText}"
-                                           FontSize="12" Foreground="#757575" />
+                                           FontSize="12" Foreground="{ThemeResource AppDimBrush}" />
                             </StackPanel>
                             <TextBlock Grid.Column="2"
                                        Text="{Binding FavoriteGlyph}"
@@ -89,7 +93,7 @@
                                        Margin="4,0" />
                             <TextBlock Grid.Column="3"
                                        Text="{Binding SizeText}"
-                                       FontSize="12" Foreground="#757575"
+                                       FontSize="12" Foreground="{ThemeResource AppDimBrush}"
                                        VerticalAlignment="Center"
                                        Margin="8,0" />
                         </Grid>

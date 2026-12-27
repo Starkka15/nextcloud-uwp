@@ -11,7 +11,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Background="#0082c9" Padding="12,0">
+        <Grid Grid.Row="0" Background="{StaticResource NextcloudHeaderBrush}" Padding="12,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -45,7 +45,7 @@
                                 <TextBlock Text="{Binding ActorDisplayName}"
                                            FontWeight="SemiBold" />
                                 <TextBlock Grid.Column="1" Text="{Binding TimeText}"
-                                           Foreground="#757575" FontSize="12" />
+                                           Foreground="{ThemeResource AppDimBrush}" FontSize="12" />
                             </Grid>
                             <TextBlock Text="{Binding Message}"
                                        TextWrapping="Wrap" Margin="0,4,0,0" />
@@ -55,7 +55,7 @@
             </ListView>
 
             <TextBlock x:Name="EmptyText" Text="No comments yet."
-                       Foreground="#757575" FontSize="14"
+                       Foreground="{ThemeResource AppDimBrush}" FontSize="14"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        Visibility="Collapsed" />
         </Grid>
@@ -73,7 +73,7 @@
                      AcceptsReturn="False" />
             <Button Grid.Column="1" Content="Post"
                     Click="PostComment_Click"
-                    Background="#0082c9" Foreground="White"
+                    Style="{StaticResource PrimaryPill}"
                     Margin="8,0,0,0" VerticalAlignment="Bottom" />
         </Grid>
     </Grid>
